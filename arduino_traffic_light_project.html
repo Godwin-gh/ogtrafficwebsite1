@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduino Traffic Light Project</title>
+<style>
+:root{--ink:#172033;--muted:#5d687b;--blue:#1769aa;--line:#dce3ec;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#102b46;color:white;padding:48px 20px;text-align:center}header h1{margin:0 0 8px;font-size:clamp(2rem,5vw,3rem)}header p{margin:0;color:#d7e8f7}
+main{max-width:980px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 5px 18px #1720330a}
+h2{margin:0 0 12px;color:#123e63}h3{margin-bottom:6px}p{margin-top:8px}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{background:#f0f5fa}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:#e8f2fb;color:#15578a;font-size:.88rem}
+.signal{display:flex;gap:14px;align-items:center;margin:12px 0}.lamp{width:22px;height:22px;border-radius:50%}.red{background:#e53935}.yellow{background:#f4d21f}.green{background:#2eaa54}
+pre{overflow:auto;background:#111c2a;color:#e8f0fa;padding:20px;border-radius:12px;font-size:.92rem;line-height:1.55}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.note{border-left:4px solid #e3a321;background:#fff8e7;padding:12px 16px;border-radius:8px}
+footer{text-align:center;color:var(--muted);padding:30px}
+button{border:0;border-radius:9px;padding:10px 16px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Arduino Traffic Light System</h1><p>Three LEDs · Arduino Uno · Direct wiring without a breadboard</p></header>
+<main>
+<section class="panel">
+<span class="pill">Project overview</span>
+<h2>About the project</h2>
+<p>This project models a simple traffic signal using three LEDs connected directly to an Arduino Uno. The lights operate in this order: red for 10 seconds, yellow for 3 seconds, and green for 5 seconds. The sequence then repeats automatically.</p>
+<div class="signal"><span class="lamp red"></span><strong>RED — Stop — 10 seconds</strong></div>
+<div class="signal"><span class="lamp yellow"></span><strong>YELLOW — Wait — 3 seconds</strong></div>
+<div class="signal"><span class="lamp green"></span><strong>GREEN — Go — 5 seconds</strong></div>
+<p class="muted">One complete cycle lasts 18 seconds.</p>
+</section>
+<section class="panel">
+<h2>Components required</h2>
+<ul><li>Arduino Uno</li><li>One red LED, one yellow LED and one green LED</li><li>Three 220Ω (or 330Ω) current-limiting resistors</li><li>Connecting wires</li><li>USB cable or suitable Arduino power supply</li></ul>
+</section>
+<section class="panel">
+<h2>Wiring — matching the supplied simulation</h2>
+<p>The circuit uses no breadboard. Each LED has its own resistor on the pin side. The other LED legs share a common ground connection.</p>
+<table><thead><tr><th>LED / wire</th><th>Connection on Arduino Uno</th></tr></thead><tbody>
+<tr><td>Red LED, through its resistor (red wire)</td><td>Digital pin 13</td></tr>
+<tr><td>Yellow LED, through its resistor (yellow wire)</td><td>Digital pin 12</td></tr>
+<tr><td>Green LED, through its resistor (green wire)</td><td>Digital pin 11</td></tr>
+<tr><td>Other leg of each LED (black common wire)</td><td>GND</td></tr>
+</tbody></table>
+<h3>How to connect it</h3>
+<ol><li>Connect the anode (long leg) of each LED to its own resistor.</li><li>Connect the other end of the red LED resistor to Arduino pin 13.</li><li>Connect the other end of the yellow LED resistor to pin 12.</li><li>Connect the other end of the green LED resistor to pin 11.</li><li>Join the cathodes (short legs) of all three LEDs together and connect that common wire to an Arduino GND pin.</li></ol>
+<div class="note"><strong>Safety:</strong> Switch off or unplug the Arduino while changing wires. Use one resistor per LED; never connect an LED directly to an output pin. Make sure the LED polarity is correct. For a permanent physical model, use secure insulated connections or soldering with adult/supervisor guidance.</div>
+</section>
+<section class="panel">
+<h2>Arduino code</h2>
+<p>Upload this sketch to the Arduino Uno. The pin numbers match the supplied circuit.</p>
+<pre><code>int red = 13;
+int yellow = 12;
+int green = 11;
+
+void setup() {
+  pinMode(red, OUTPUT);
+  pinMode(yellow, OUTPUT);
+  pinMode(green, OUTPUT);
+}
+
+void loop() {
+  // RED LIGHT - 10 seconds
+  digitalWrite(red, HIGH);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, LOW);
+  delay(10000);
+
+  // YELLOW LIGHT - 3 seconds
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, HIGH);
+  digitalWrite(green, LOW);
+  delay(3000);
+
+  // GREEN LIGHT - 5 seconds
+  digitalWrite(red, LOW);
+  digitalWrite(yellow, LOW);
+  digitalWrite(green, HIGH);
+  delay(5000);
+}</code></pre>
+<button onclick="navigator.clipboard.writeText(document.querySelector('pre code').innerText)">Copy Arduino code</button>
+</section>
+<section class="panel">
+<h2>How the program works</h2>
+<ul><li><code>pinMode(pin, OUTPUT)</code> configures each Arduino pin to control an LED.</li><li><code>digitalWrite(pin, HIGH)</code> switches that LED on.</li><li><code>digitalWrite(pin, LOW)</code> switches that LED off.</li><li><code>delay(10000)</code>, <code>delay(3000)</code> and <code>delay(5000)</code> pause the program for 10, 3 and 5 seconds. Arduino delay values are in milliseconds.</li><li><code>loop()</code> repeats the three-light sequence continuously.</li></ul>
+</section>
+<section class="panel">
+<h2>Testing and troubleshooting</h2>
+<ul><li><strong>Only red lights:</strong> check that yellow is on pin 12 and green is on pin 11, and verify that both LEDs face the correct direction.</li><li><strong>An LED never lights:</strong> test that LED separately, check its resistor and inspect both wire connections.</li><li><strong>All LEDs stay off:</strong> check the common GND connection and confirm the Arduino is powered.</li><li><strong>Unexpected sequence:</strong> confirm the uploaded code uses pins 13, 12 and 11.</li></ul>
+<p class="muted">In this circuit, the shared black wire is the common cathode/ground return. The coloured wires carry the controlled output from the Arduino through each LED's resistor.</p>
+</section>
+<section class="panel">
+<h2>Conclusion</h2>
+<p>The project demonstrates how an Arduino controls output devices using digital pins and timed instructions. By changing the values in <code>delay()</code>, the duration of each traffic light can be adjusted easily.</p>
+<h3>Possible improvements</h3><p>Add a pedestrian button, a buzzer, a countdown display, or a flashing yellow mode.</p>
+</section>
+</main>
+<footer>Arduino Traffic Light System · School project reference</footer>
+</body></html>
